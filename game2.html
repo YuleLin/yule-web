@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>接蘋果遊戲</title>
+</head>
+<body style="font-family: 微軟正黑體; text-align: center; background-color: #f0f4f8;">
+
+<!-- ===== 首頁 ===== -->
+<div id="首頁">
+  <h1>🧺 接蘋果遊戲</h1>
+  <p>請輸入你的名字:</p>
+  <input id="名字欄" style="font-size: 20px; padding: 8px; border-radius: 10px; border: 2px solid #3498db;">
+  <br><br>
+  <button onclick="開始遊戲()" style="font-size: 24px; padding: 12px 30px; background-color: #2ecc71; color: white; border: none; border-radius: 15px; cursor: pointer;">開始遊戲</button>
+
+  <h2>🏆 排行榜</h2>
+  <div id="首頁排行榜" style="max-width: 300px; margin: 0 auto; text-align: left;"></div>
+</div>
+
+<!-- ===== 遊戲畫面 ===== -->
+<div id="遊戲畫面" style="display: none;">
+  <h1>🧺 接蘋果</h1>
+  <h2>分數:<span id="分數">0</span>　時間:<span id="時間">120</span> 秒</h2>
+  <p>用 ← → 方向鍵移動籃子</p>
+  <div id="遊戲區" style="width: 400px; height: 500px; background-color: lightblue; margin: 0 auto; position: relative; overflow: hidden;">
+    <div id="籃子" style="width: 60px; height: 40px; position: absolute; bottom: 0; left: 170px; font-size: 40px; z-index: 2;">🧺</div>
+    <div id="蘋果" style="position: absolute; top: 0; left: 180px; font-size: 40px;">🍎</div>
+    <div id="蘋果2" style="position: absolute; top: 0; left: 100px; font-size: 40px; display: none;">🍏</div>
+  </div>
+</div>
+
+<!-- ===== 結算畫面 ===== -->
+<div id="結算畫面" style="display: none;">
+  <h1>⏰ 時間到!</h1>
+  <h2 id="結算文字"></h2>
+  <h2>🏆 排行榜</h2>
+  <div id="結算排行榜" style="max-width: 300px; margin: 0 auto; text-align: left;"></div>
+  <br>
+  <button onclick="回首頁()" style="font-size: 24px; padding: 12px 30px; background-color: #3498db; color: white; border: none; border-radius: 15px; cursor: pointer;">確定</button>
+</div>
+
+<script>
+// ===== 共用變數 =====
+let 玩家名字 = "";
+let 籃子位置 = 170;
+let 往左 = false;
+let 往右 = false;
+let 分數 = 0;
+let 剩餘時間 = 120;
+let 遊戲結束 = true;
+let 蘋果高度 = 0;
+let 蘋果左右 = 180;
+let 蘋果2高度 = 0;
+let 蘋果2左右 = 100;
+let 計時器;
+
+// ===== 讀取/儲存排行榜 =====
+function 讀排行榜() {
+  let 資料 = localStorage.getItem("排行榜");
+  if (資料 == null) {
+    return [];
+  }
+  return JSON.parse(資料);
+}
+
+function 存排行榜(排行榜) {
+  localStorage.setItem("排行榜", JSON.stringify(排行榜));
+}
+
+function 顯示排行榜(位置) {
+  let 排行榜 = 讀排行榜();
+  排行榜.sort(function(a, b) { return b.分數 - a.分數; });
+
+  let 文字 = "";
+  for (let i = 0; i < 排行榜.length && i < 5; i++) {
+    文字 = 文字 + (i + 1) + ". " + 排行榜[i].名字 + " - " + 排行榜[i].分數 + " 分<br>";
+  }
+  if (文字 == "") {
+    文字 = "還沒有紀錄";
+  }
+  document.getElementById(位置).innerHTML = 文字;
+}
+
+// ===== 開始遊戲 =====
+function 開始遊戲() {
+  玩家名字 = document.getElementById("名字欄").value;
+  if (玩家名字 == "") {
+    alert("請先輸入名字!");
+    return;
+  }
+
+  // 重設所有數值
+  籃子位置 = 170;
+  分數 = 0;
+  剩餘時間 = 120;
+  蘋果高度 = 0;
+  蘋果左右 = 180;
+  蘋果2高度 = 0;
+  蘋果2左右 = 100;
+  遊戲結束 = false;
+
+  document.getElementById("分數").innerHTML = 0;
+  document.getElementById("時間").innerHTML = 30;
+  document.getElementById("蘋果2").style.display = "none";
+
+  // 切換到遊戲畫面
+  document.getElementById("首頁").style.display = "none";
+  document.getElementById("遊戲畫面").style.display = "block";
+  document.getElementById("結算畫面").style.display = "none";
+
+  // 開始計時
+  計時器 = setInterval(function() {
+    剩餘時間 = 剩餘時間 - 1;
+    document.getElementById("時間").innerHTML = 剩餘時間;
+    if (剩餘時間 <= 0) {
+      結束遊戲();
+    }
+  }, 1000);
+}
+
+// ===== 結束遊戲 =====
+function 結束遊戲() {
+  遊戲結束 = true;
+  clearInterval(計時器);
+
+  // 把這次成績存進排行榜
+  let 排行榜 = 讀排行榜();
+  排行榜.push({ 名字: 玩家名字, 分數: 分數 });
+  存排行榜(排行榜);
+
+  // 算名次
+  排行榜.sort(function(a, b) { return b.分數 - a.分數; });
+  let 名次 = 1;
+  for (let i = 0; i < 排行榜.length; i++) {
+    if (排行榜[i].名字 == 玩家名字 && 排行榜[i].分數 == 分數) {
+      名次 = i + 1;
+      break;
+    }
+  }
+
+  document.getElementById("結算文字").innerHTML =
+    玩家名字 + ",你接了 " + 分數 + " 顆蘋果!<br>第 " + 名次 + " 名";
+  顯示排行榜("結算排行榜");
+
+  // 切換到結算畫面
+  document.getElementById("遊戲畫面").style.display = "none";
+  document.getElementById("結算畫面").style.display = "block";
+}
+
+// ===== 回首頁 =====
+function 回首頁() {
+  document.getElementById("結算畫面").style.display = "none";
+  document.getElementById("首頁").style.display = "block";
+  document.getElementById("名字欄").value = "";
+  顯示排行榜("首頁排行榜");
+}
+
+// ===== 鍵盤控制 =====
+document.onkeydown = function(e) {
+  if (e.key == "ArrowLeft") { 往左 = true; }
+  if (e.key == "ArrowRight") { 往右 = true; }
+};
+document.onkeyup = function(e) {
+  if (e.key == "ArrowLeft") { 往左 = false; }
+  if (e.key == "ArrowRight") { 往右 = false; }
+};
+
+// ===== 籃子移動 =====
+setInterval(function() {
+  if (遊戲結束) { return; }
+  let 速度 = 5 + 分數 * 0.3;
+  if (速度 > 12) { 速度 = 12; }
+  if (往左) { 籃子位置 = 籃子位置 - 速度; }
+  if (往右) { 籃子位置 = 籃子位置 + 速度; }
+  if (籃子位置 < 0) { 籃子位置 = 0; }
+  if (籃子位置 > 340) { 籃子位置 = 340; }
+  document.getElementById("籃子").style.left = 籃子位置 + "px";
+}, 20);
+
+// ===== 第一顆蘋果 =====
+setInterval(function() {
+  if (遊戲結束) { return; }
+  let 蘋果速度 = 3 + 分數 * 0.2;
+  if (蘋果速度 > 15) { 蘋果速度 = 15; }
+  蘋果高度 = 蘋果高度 + 蘋果速度;
+
+  if (蘋果高度 > 440 && 蘋果左右 > 籃子位置 - 40 && 蘋果左右 < 籃子位置 + 60) {
+    分數 = 分數 + 1;
+    document.getElementById("分數").innerHTML = 分數;
+    蘋果高度 = 0;
+    蘋果左右 = Math.floor(Math.random() * 360);
+  }
+  if (蘋果高度 > 500) {
+    蘋果高度 = 0;
+    蘋果左右 = Math.floor(Math.random() * 360);
+  }
+  document.getElementById("蘋果").style.top = 蘋果高度 + "px";
+  document.getElementById("蘋果").style.left = 蘋果左右 + "px";
+}, 20);
+
+// ===== 第二顆蘋果 =====
+setInterval(function() {
+  if (遊戲結束) { return; }
+  if (分數 < 5) { return; }
+  document.getElementById("蘋果2").style.display = "block";
+  let 蘋果2速度 = 3 + 分數 * 0.2;
+  if (蘋果2速度 > 15) { 蘋果2速度 = 15; }
+  蘋果2高度 = 蘋果2高度 + 蘋果2速度;
+
+  if (蘋果2高度 > 440 && 蘋果2左右 > 籃子位置 - 40 && 蘋果2左右 < 籃子位置 + 60) {
+    分數 = 分數 + 1;
+    document.getElementById("分數").innerHTML = 分數;
+    蘋果2高度 = 0;
+    蘋果2左右 = Math.floor(Math.random() * 360);
+  }
+  if (蘋果2高度 > 500) {
+    蘋果2高度 = 0;
+    蘋果2左右 = Math.floor(Math.random() * 360);
+  }
+  document.getElementById("蘋果2").style.top = 蘋果2高度 + "px";
+  document.getElementById("蘋果2").style.left = 蘋果2左右 + "px";
+}, 20);
+
+// ===== 首次載入顯示排行榜 =====
+顯示排行榜("首頁排行榜");
+</script>
+
+</body>
+</html>
