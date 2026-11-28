@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<body style="text-align: center; background-color: #f0f4f8; font-family: 微軟正黑體; padding-top: 60px;">
+
+<h1 style="color: #2c3e50;">📚 我的小抄搜尋</h1>
+
+<input id="搜尋欄" onkeydown="if(event.key=='Enter'){搜尋()}" style="font-size: 20px; width: 400px; padding: 12px; border: 2px solid #3498db; border-radius: 25px; outline: none;">
+<button onclick="搜尋()" style="font-size: 20px; padding: 12px 24px; background-color: #3498db; color: white; border: none; border-radius: 25px; cursor: pointer;">搜尋</button>
+
+<p id="結果區" style="font-size: 18px; line-height: 2; text-align: left; max-width: 600px; margin: 30px auto;"></p>
+
+<script>
+let 每一組 = [
+  "print 顯示文字｜print(a,b) 自動加空格｜end=\\r 不換行蓋掉舊的",
+  "input 問問題，拿到的永遠是文字",
+  "變數 = 值 把值放進貼標籤的盒子",
+  "int 文字變整數｜float 文字變浮點數（有小數點）｜str 數字變文字",
+  "round 四捨五入｜round(0.1+0.2, 2) 得 0.3",
+  "運算符號 + 加 - 減 * 乘 / 除 ** 次方｜// 取整數商｜% 取餘數",
+  "浮點數小祕密 0.1+0.2 會變 0.30000...，用 round 解決",
+  "if 如果 elif 不然如果 else 都不是，第一個符合就做",
+  "比較 == 一樣 != 不一樣 > 大於 < 小於 not 反過來 in 在裡面嗎",
+  "for i in range(5) 知道幾次｜while True 不知道幾次自己控制",
+  "break 離開迴圈｜continue 這圈跳過回開頭",
+  "range(5) 給 0-4｜range(1,6) 給 1-5｜range(30,0,-1) 倒數",
+  "def 做函式 喊名字才執行｜return 交回答案，沒有會得到 None",
+  "len 數幾個｜max 挑最大｜split 切開變清單｜lower 變小寫｜set 不重複集合",
+  "import 拿工具箱｜as 取小名｜from import 只拿某樣",
+  "time.sleep(秒) 等幾秒｜getpass 輸入密碼顯示星號",
+  "f-string f\"剩下{m}分\"｜{m:02d} 補零成兩位",
+  "messagebox showinfo 提示 showwarning 警告 showerror 錯誤 askyesno 問是否",
+  "cmd cd 進資料夾 dir 列檔案 cls 清空 start chrome 打開｜Ctrl+C 停止",
+  "tasklist 列出執行中程式｜taskkill 關程式｜PID 程式編號不重複",
+  "msvcrt.kbhit 偷看按鍵｜winsound.Beep 嗶一聲｜os.system 叫 Windows 做事",
+  "cp950 中文 Windows 編碼 encoding=cp950 不然讀不懂",
+  "錯誤 從最下面看｜NameError 不認識｜SyntaxError 文法｜IndentationError 空格",
+  "讀檔 open 打開 read 讀出 close 關上｜split(\\n) 切行｜空字串在任何文字裡",
+  "tkinter Tk 主視窗 Entry 輸入框 Button 按鈕 Label 顯示 pack 放上 mainloop 留著",
+  "bind 綁按鍵｜<Escape> Esc｜<Return> Enter｜lambda 過即丟小機器",
+  "全螢幕 attributes -fullscreen True 記得配 Esc 逃生",
+  "Text 可捲動文字區 Scrollbar 捲軸 delete 清空 insert 塞入",
+  "split 兩個換行分組｜一個換行 組內換行 兩個換行 分組｜delimiter 分隔符號",
+  "網頁 HTML 用標籤 <h1> 標題 <p> 段落 <a> 連結 <img> 圖片",
+  "a href https 網站 mailto 信件 tel 電話｜網站只能邀請不能強迫",
+  "style background-color 背景 color 文字 text-align 置中 font-size 字大小",
+  "按鈕 padding 內距撐胖 border-radius 圓角 text-decoration none 去底線",
+  "Netlify Drop 拖檔上傳｜從 Git 導入 自動更新｜連結就是鑰匙",
+  "JavaScript let 變數 function 函式 .includes 包含 innerHTML 顯示 onclick 按下"
+];
+
+function 搜尋() {
+  let 關鍵字 = document.getElementById("搜尋欄").value;
+
+  let 結果 = "";
+  for (let 這一組 of 每一組) {
+    if (這一組.includes(關鍵字)) {
+      結果 = 結果 + 這一組 + "<br>";
+    }
+  }
+  if (結果 == "") {
+    結果 = "沒有找到喔";
+  }
+
+  document.getElementById("結果區").innerHTML = 結果;
+}
+</script>
+
+</body>
+</html>
